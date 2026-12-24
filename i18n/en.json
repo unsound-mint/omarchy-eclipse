@@ -6,7 +6,7 @@
   "searching": "Plug in your keyboard.",
   "notAllowed": "Linux is hiding the keyboard. Open Eclipse to see the command that fixes it.",
   "failed": "Eclipse cannot reach USB devices.",
-  "readOnly": "Eclipse has not been checked on this keyboard, so it only shows it.",
+  "readOnly": "Eclipse has not been tested with this keyboard yet, so you cannot change it here.",
   "profile": "Profile",
   "brightness": "Brightness",
   "off": "Off",
@@ -15,5 +15,16 @@
   "ownColors": "%1 picks its own colors.",
   "theme": "Theme color",
   "rainbow": "Rainbow",
-  "tooltip": "%1: %2"
+  "tooltip": "%1: %2",
+  "starting": "Starting Eclipse…",
+  "perKey": "Each key has its own color, stored on the keyboard.",
+  "red": "Red",
+  "orange": "Orange",
+  "amber": "Amber",
+  "green": "Green",
+  "cyan": "Cyan",
+  "blue": "Blue",
+  "purple": "Purple",
+  "pink": "Pink",
+  "white": "White"
 }

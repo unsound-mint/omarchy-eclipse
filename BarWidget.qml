@@ -32,7 +32,23 @@ BarWidget {
   }
   readonly property string themeColor: hex(Commons.Color.accent)
 
-  readonly property var swatches: ["#ff0000", "#ff6000", "#ffbe00", "#00ff28", "#00dcff", "#003cff", "#9600ff", "#ff008c", "#ffffff"]
+  readonly property var swatches: [
+    { name: "red", hex: "#ff0000" }, { name: "orange", hex: "#ff6000" }, { name: "amber", hex: "#ffbe00" },
+    { name: "green", hex: "#00ff28" }, { name: "cyan", hex: "#00dcff" }, { name: "blue", hex: "#003cff" },
+    { name: "purple", hex: "#9600ff" }, { name: "pink", hex: "#ff008c" }, { name: "white", hex: "#ffffff" }
+  ]
+
+  // What the slider was set to, until Eclipse reports it. Without it the knob jumps back first.
+  property int pendingBrightness: -1
+  // Between a click on Start Eclipse and its first status.
+  property bool starting: false
+
+  onStatusTextChanged: {
+    pendingBrightness = -1
+    if (statusText !== "") starting = false
+  }
+  Timer { interval: 2000; running: root.pendingBrightness >= 0; onTriggered: root.pendingBrightness = -1 }
+  Timer { interval: 10000; running: root.starting; onTriggered: root.starting = false }
 
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
@@ -183,6 +199,12 @@ BarWidget {
   component Chip: Rectangle {
     id: chip
     property string label: ""
+    Accessible.role: Accessible.Button
+    Accessible.name: label
+    Accessible.onPressAction: chosen()
+    opacity: enabled ? 1 : 0.5
+    scale: chipMouse.pressed ? 0.97 : 1
+    Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
     property bool on: false
     signal chosen()
     implicitWidth: chipLabel.implicitWidth + Style.space(16)
@@ -212,8 +234,12 @@ BarWidget {
     property color tint: "white"
     property bool on: false
     property bool rainbow: false
-    property string glyph: ""
+    property string name: ""
     signal chosen()
+    Accessible.role: Accessible.RadioButton
+    Accessible.name: name
+    Accessible.checked: on
+    Accessible.onPressAction: chosen()
     width: Style.space(20)
     height: width
     Rectangle {
@@ -250,6 +276,7 @@ BarWidget {
       cursorShape: Qt.PointingHandCursor
       onClicked: swatch.chosen()
     }
+    PanelToolTip { visible: swatchMouse.containsMouse; text: swatch.name }
   }
 
   PopupCard {
@@ -284,10 +311,12 @@ BarWidget {
           visible: root.installed
           anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
+          enabled: !root.starting
           label: strings.t(root.status === null ? "start" : "open")
           onChosen: {
             root.start(root.status === null ? ["--background"] : [])
             if (root.status !== null) root.close()
+            else root.starting = true
           }
         }
       }
@@ -298,7 +327,7 @@ BarWidget {
         elide: Text.ElideNone
         wrapMode: Text.WordWrap
         color: Qt.alpha(Commons.Color.popups.text, 0.7)
-        text: root.status === null ? strings.t(root.installed ? "notRunning" : "notInstalled")
+        text: root.status === null ? strings.t(root.starting ? "starting" : root.installed ? "notRunning" : "notInstalled")
           : root.connected ? strings.t("readOnly")
           : root.status.link === "not-allowed" ? strings.t("notAllowed")
           : root.status.link === "failed" ? strings.t("failed") : strings.t("searching")
@@ -336,6 +365,7 @@ BarWidget {
           PanelSectionHeader { id: brightnessHeader; text: strings.t("brightness"); foreground: Commons.Color.popups.text }
           Label {
             anchors.right: parent.right
+            anchors.baseline: brightnessHeader.baseline
             font.pixelSize: Style.font.caption
             color: Qt.alpha(Commons.Color.popups.text, 0.7)
             text: Math.round(slider.liveValue) === 0 ? strings.t("off") : Commons.I18n.formatNumber(Math.round(slider.liveValue))
@@ -352,8 +382,11 @@ BarWidget {
           step: 1
           integer: true
           tickCount: 5
-          value: root.lighting ? root.lighting.brightness : 0
-          onReleased: function(v) { root.send("--brightness", Math.round(v)) }
+          value: root.pendingBrightness >= 0 ? root.pendingBrightness : root.lighting ? root.lighting.brightness : 0
+          onReleased: function(v) {
+            if (Math.round(v) !== root.lighting.brightness) root.pendingBrightness = Math.round(v)
+            root.send("--brightness", Math.round(v))
+          }
         }
       }
 
@@ -384,9 +417,12 @@ BarWidget {
         Label {
           visible: root.lighting !== null && !root.lighting.takesColor
           width: parent.width
+          elide: Text.ElideNone
+          wrapMode: Text.WordWrap
           color: Qt.alpha(Commons.Color.popups.text, 0.7)
           font.pixelSize: Style.font.bodySmall
-          text: root.lighting ? strings.t("ownColors").arg(root.effectName(root.lighting.effect)) : ""
+          text: !root.lighting ? "" : root.lighting.effect === "per-key" ? strings.t("perKey")
+            : strings.t("ownColors").arg(root.effectName(root.lighting.effect))
         }
         Row {
           id: colorRow
@@ -397,13 +433,15 @@ BarWidget {
           Repeater {
             model: root.swatches
             delegate: Swatch {
-              tint: modelData
-              on: colorRow.current === modelData && colorRow.current !== root.themeColor
-              onChosen: root.send("--color", modelData)
+              name: strings.t(modelData.name)
+              tint: modelData.hex
+              on: colorRow.current === modelData.hex && colorRow.current !== root.themeColor
+              onChosen: root.send("--color", modelData.hex)
             }
           }
           Swatch {
             rainbow: true
+            name: strings.t("rainbow")
             on: root.lighting !== null && root.lighting.rainbow
             onChosen: root.send("--color", "rainbow")
           }
@@ -413,6 +451,7 @@ BarWidget {
           spacing: Style.space(8)
           Swatch {
             id: themeSwatch
+            name: strings.t("theme")
             tint: Commons.Color.accent
             on: colorRow.current === root.themeColor
             onChosen: root.send("--color", root.themeColor)

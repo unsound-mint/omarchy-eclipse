@@ -2,19 +2,27 @@
 
 Profiles and lighting of a Dark Project keyboard, in the Omarchy bar. Click the keyboard icon to switch the profile or change brightness, effect and color. Right-click it to go to the next profile.
 
-![The widget open under the bar, with profiles, brightness, effects and colors](preview.png)
+![The widget's card with profiles, brightness, effects and colors](preview.png)
 
 One swatch is the accent color of your Omarchy theme. Turn on `followTheme` and the keyboard takes the new accent each time you change the theme.
 
 ## Install
 
-The widget works through [Eclipse](https://github.com/patryksztuczka/eclipse), the app for these keyboards, so install that first. It has to provide the `eclipse-panel` command. Then:
+The widget works through [Eclipse](https://github.com/patryksztuczka/eclipse), the app for these keyboards. Its releases are for macOS, and the Linux version is in my fork until it is merged. Build and install that first:
+
+```bash
+git clone -b feat/linux-and-commands https://github.com/unsound-mint/eclipse
+cd eclipse/packaging/arch
+makepkg -si
+```
+
+The package adds the app, the `eclipse-panel` command, and the udev rule that lets your account reach the keyboard. Then add the widget:
 
 ```bash
 omarchy plugin add https://github.com/unsound-mint/omarchy-eclipse.git --enable
 ```
 
-Turn on **Open at login** in Eclipse's settings. The widget changes the keyboard only while Eclipse is running; it does not need its window.
+Open Eclipse from the app launcher once. Turn on **Open at login** in Eclipse's settings. The widget changes the keyboard only while Eclipse is running; it does not need its window.
 
 ## Keyboards
 
