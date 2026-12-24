@@ -1,0 +1,19 @@
+{
+  "notRunning": "Eclipse is not running.",
+  "notInstalled": "Eclipse is not installed. This widget controls the keyboard through it.",
+  "start": "Start Eclipse",
+  "open": "Open Eclipse",
+  "searching": "Plug in your keyboard.",
+  "notAllowed": "Linux is hiding the keyboard. Open Eclipse to see the command that fixes it.",
+  "failed": "Eclipse cannot reach USB devices.",
+  "readOnly": "Eclipse has not been checked on this keyboard, so it only shows it.",
+  "profile": "Profile",
+  "brightness": "Brightness",
+  "off": "Off",
+  "effect": "Effect",
+  "color": "Color",
+  "ownColors": "%1 picks its own colors.",
+  "theme": "Theme color",
+  "rainbow": "Rainbow",
+  "tooltip": "%1: %2"
+}

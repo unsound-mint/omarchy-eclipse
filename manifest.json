@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "unsound-mint.eclipse",
+  "name": "Eclipse Keyboard",
+  "version": "0.1.0",
+  "author": "unsound-mint",
+  "license": "MIT",
+  "description": "Profiles and lighting of a Dark Project keyboard in the bar, through Eclipse",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Eclipse Keyboard",
+    "description": "Switch the profile and lighting of a Dark Project keyboard",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": { "showProfile": false, "followTheme": false },
+    "schema": [
+      { "key": "showProfile", "type": "boolean", "label": "Show the profile name in the bar", "defaultValue": false },
+      { "key": "followTheme", "type": "boolean", "label": "Recolor the keyboard when the Omarchy theme changes", "defaultValue": false }
+    ]
+  }
+}
